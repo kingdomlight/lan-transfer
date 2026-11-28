@@ -1,0 +1,22 @@
+# 运行时产物
+uploads/
+transfers.db
+transfers.db-wal
+transfers.db-shm
+transfers.db.corrupt
+app.log*
+server.log
+
+# 打包产物
+dist/
+build/
+tailwind.gen.css
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# 工作区配置（会话计划等，不属于项目）
+.zcode/

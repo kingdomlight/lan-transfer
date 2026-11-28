@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>局域网文件互传</title>
+<link rel="icon" type="image/svg+xml" href="/api/favicon.svg">
+<!-- 离线样式：Tailwind 工具类在构建时生成并内联（见 tailwind.config.js 的重新生成说明），
+     无外网（电脑开热点）时布局与联网完全一致 -->
+<style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.z-10{z-index:10}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.ml-2{margin-left:.5rem}.ml-3{margin-left:.75rem}.ml-auto{margin-left:auto}.mt-0{margin-top:0}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.inline{display:inline}.flex{display:flex}.table{display:table}.hidden{display:none}.h-12{height:3rem}.h-16{height:4rem}.h-24{height:6rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-32{max-height:8rem}.max-h-40{max-height:10rem}.w-12{width:3rem}.w-16{width:4rem}.w-24{width:6rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-3xl{max-width:48rem}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-pre{white-space:pre}.break-all{word-break:break-all}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-dashed{border-style:dashed}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.bg-brand-50{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/50{background-color:rgba(248,250,252,.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.object-cover{-o-object-fit:cover;object-fit:cover}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-8{padding:2rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0{padding-top:0;padding-bottom:0}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.text-brand-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.text-brand-700{--tw-text-opacity:1;color:rgb(29 78 216/var(--tw-text-opacity,1))}.text-green-500{--tw-text-opacity:1;color:rgb(34 197 94/var(--tw-text-opacity,1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.opacity-100{opacity:1}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.outline-none{outline:2px solid transparent;outline-offset:2px}.ring-brand-500{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px)}.backdrop-blur,.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-200{transition-duration:.2s}.placeholder\:text-slate-400::-moz-placeholder{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.placeholder\:text-slate-400::placeholder{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.hover\:bg-brand-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242/var(--tw-bg-opacity,1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:text-brand-600:hover{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.hover\:text-red-500:hover{--tw-text-opacity:1;color:rgb(239 68 68/var(--tw-text-opacity,1))}.focus\:border-brand-500:focus{--tw-border-opacity:1;border-color:rgb(59 130 246/var(--tw-border-opacity,1))}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-brand-500\/50:focus{--tw-ring-color:rgba(59,130,246,.5)}@media (min-width:640px){.sm\:ml-0{margin-left:0}.sm\:w-auto{width:auto}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-10{padding:2.5rem}.sm\:p-6{padding:1.5rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:py-4{padding-top:1rem;padding-bottom:1rem}}</style>
+<style>
+  /* 极简现代风：白底 + 极浅灰背景 + 圆角卡片 + 微阴影 */
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --brand: #2563eb;
+    --brand2: #06b6d4;
+    --danger: #ef4444;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 100vh;
+  }
+
+  /* 极细浅灰滚动条 */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+  .glass-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--brand), var(--brand2));
+    color: #fff;
+    border: none;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: transform 0.1s ease, opacity 0.2s ease;
+    -webkit-tap-highlight-color: rgba(255,255,255,0.3);
+  }
+  .btn-primary:active { transform: scale(0.98); opacity: 0.92; }
+  .btn-primary:disabled { opacity: 0.55; pointer-events: none; }
+
+  .btn-ghost {
+    background: #fff;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { background: #f1f5f9; color: var(--text); }
+
+  .btn-danger {
+    background: #fee2e2;
+    color: var(--danger);
+    border: 1px solid #fecaca;
+    border-radius: 0.75rem;
+    font-weight: 500;
+  }
+  .btn-danger:hover { background: #fecaca; }
+
+  /* 灰色辅助文字（替代无效的 class 内 var(--muted) 写法） */
+  .text-muted { color: var(--muted); }
+
+  .progress-track {
+    background: #e2e8f0;
+    border-radius: 9999px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, var(--brand2), var(--brand));
+    height: 8px;
+    border-radius: 9999px;
+    width: 0%;
+    transition: width 0.2s ease;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--text);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 0.6rem;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+    z-index: 50;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  }
+  .toast.show { opacity: 0.95; transform: translateX(-50%) translateY(0); }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 0.35);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 60;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.95);
+    background: #fff;
+    border-radius: 1rem;
+    padding: 24px;
+    width: 90%;
+    max-width: 360px;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    z-index: 61;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .modal.open { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+
+  .thumb {
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+  }
+
+  .drop-zone {
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .drop-zone.drag-over {
+    background: #f0f9ff !important;
+    border-color: var(--brand2) !important;
+  }
+
+  .empty-state {
+    opacity: 0.5;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-in { animation: fadeIn 0.3s ease; }
+
+  /* 轮询收到的新记录高亮（几秒后自动移除） */
+  .new-card {
+    background: #eff6ff !important;
+    border-color: #93c5fd !important;
+    transition: background 1.5s ease, border-color 1.5s ease;
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<div class="toast" id="toast"></div>
+
+<!-- 遮罩与确认对话框 -->
+<div class="modal-overlay" id="modalOverlay"></div>
+<div class="modal" id="confirmModal">
+  <h3 class="text-lg font-semibold mb-2" id="modalTitle">确认操作</h3>
+  <p class="text-sm text-muted mb-6" id="modalMessage">确定执行此操作吗？</p>
+  <div class="flex justify-end gap-3">
+    <button type="button" class="btn-ghost px-4 py-2 text-sm" id="modalCancel">取消</button>
+    <button type="button" class="btn-primary px-4 py-2 text-sm" id="modalConfirm">确定</button>
+  </div>
+</div>
+
+<div class="mx-auto max-w-3xl px-4 py-6">
+  <!-- 标题（带双向传输 logo） -->
+  <div class="flex items-center gap-3 mb-2">
+    <img src="/api/favicon.svg" alt="logo" class="w-9 h-9 rounded-xl shadow-sm">
+    <h1 class="text-2xl font-bold tracking-tight">局域网文件互传</h1>
+  </div>
+  <p class="text-sm text-muted mb-6">电脑与手机在局域网内双向快速互传文件与文本</p>
+
+  <!-- 顶部连接条：局域网 URL + 二维码 -->
+  <div class="glass-card p-4 sm:p-6 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+      <div class="flex-1">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded">局域网直连</span>
+        </div>
+        <div class="flex items-center gap-3 bg-slate-50/50 border border-slate-200 rounded-lg px-3 py-2">
+          <span id="networkUrl" class="text-sm font-mono text-brand-700 break-all">http://...</span>
+          <button type="button" class="btn-ghost px-2 py-1.5 text-xs rounded hover:bg-slate-100" title="复制地址" id="copyUrlBtn">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+          </button>
+        </div>
+        <p class="text-xs text-muted mt-1">手机在同一 Wi-Fi 下打开上述地址，或扫描下方二维码</p>
+        <div id="altAddresses" class="flex flex-wrap gap-2 mt-2"></div>
+        <details class="mt-2">
+          <summary class="text-xs text-muted cursor-pointer select-none">Linux / 命令行用法（无需打开网页）</summary>
+          <div class="mt-2 flex items-start gap-2">
+            <code id="cliHint" class="flex-1 min-w-0 text-xs font-mono bg-slate-50 border border-slate-200 rounded px-2 py-1.5 overflow-x-auto whitespace-pre text-slate-600">curl -s http://.../api/list.txt</code>
+            <button type="button" class="btn-ghost px-2 py-1.5 text-xs rounded flex-shrink-0" id="copyCliBtn" title="复制命令">复制</button>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1">粘贴到 Linux 终端即可；ID 从第一条命令的列表里取</p>
+        </details>
+      </div>
+      <div class="flex items-center gap-3">
+        <img id="qrImage" src="" alt="二维码" class="w-24 h-24 rounded border border-slate-200 bg-white p-1">
+        <div class="text-[10px] text-muted text-center leading-tight">扫码<br>即连</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 文本快传区 -->
+  <div class="glass-card p-4 sm:p-6 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
+      <label class="flex-1 relative">
+        <textarea id="textInput" rows="3" class="w-full bg-slate-50/50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 outline-none transition-all placeholder:text-slate-400" placeholder="输入链接、代码片段或口令…"></textarea>
+      </label>
+      <button type="button" class="btn-primary px-6 py-3 text-sm sm:px-8 sm:py-4 w-full sm:w-auto" id="sendTextBtn">发送</button>
+    </div>
+    <div class="flex items-center justify-between mt-3">
+      <span class="text-xs text-muted" id="textHint">发送后对端即可一键复制</span>
+      <button type="button" class="btn-ghost px-3 py-1.5 text-xs rounded" id="copyLastTextBtn" disabled>一键复制最近文本</button>
+    </div>
+  </div>
+
+  <!-- 文件上传区 -->
+  <div class="glass-card p-4 sm:p-6 mb-6">
+    <div class="flex items-center gap-3 mb-4">
+      <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+      <h3 class="text-sm font-semibold text-slate-800">文件上传</h3>
+      <span class="ml-auto text-xs text-slate-400">点击选择或拖拽</span>
+    </div>
+    <div class="drop-zone border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 p-8 sm:p-10 text-center relative" id="dropZone">
+      <input type="file" id="fileInput" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+      <div class="flex flex-col items-center gap-3">
+        <div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+        </div>
+        <p class="text-sm font-medium text-slate-600">点击或拖拽文件到这里</p>
+        <p class="text-xs text-slate-400">可多选，选好后点击下方“上传”开始</p>
+      </div>
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-200" id="dropHint">
+        <div class="bg-white/90 backdrop-blur px-4 py-2 rounded-xl shadow-lg border border-slate-200 text-brand-600 font-semibold text-sm">释放以加入待上传列表</div>
+      </div>
+    </div>
+    <!-- 已选文件预览 -->
+    <div id="selectedFiles" class="hidden mt-3 space-y-1.5 max-h-40 overflow-y-auto">
+      <!-- 由 JS 填充 -->
+    </div>
+    <!-- 待上传操作栏：点击“上传”才真正开始，按顺序逐个上传选中文件 -->
+    <div id="uploadActionBar" class="hidden mt-3 flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+      <span class="text-xs text-muted" id="selectedStats">已选 0 个文件</span>
+      <div class="flex items-center gap-2">
+        <button type="button" class="btn-ghost px-3 py-2 text-xs" id="clearSelectedBtn">清空选择</button>
+        <button type="button" class="btn-primary px-6 py-2.5 text-sm" id="uploadNowBtn">上传</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 上传进度区 -->
+  <div id="progressContainer" class="hidden space-y-3 mb-6">
+    <!-- 进度卡片由 JS 动态插入 -->
+  </div>
+
+  <!-- 文件与文本列表 -->
+  <div class="glass-card p-4 sm:p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-sm font-semibold text-slate-700">传输记录 <span id="listCount" class="text-xs text-muted font-normal ml-2">(0)</span></h2>
+      <div class="flex items-center gap-2">
+        <button type="button" class="btn-ghost px-3 py-1.5 text-xs" id="clearRecordsBtn" title="仅删除传输记录，已上传文件保留在 uploads 文件夹">清除记录</button>
+        <button type="button" class="btn-danger px-3 py-1.5 text-xs" id="clearAllBtn" title="删除传输记录并永久删除已上传文件">清除数据和记录</button>
+      </div>
+    </div>
+
+    <div id="listEmpty" class="text-center py-12 empty-state">
+      <svg class="w-12 h-12 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m-6 0l3 3m-3-3l3-3"></path></svg>
+      <p class="text-sm text-slate-400">暂无传输记录，开始发送第一个文件或文本</p>
+    </div>
+
+    <div id="listContainer" class="hidden space-y-3">
+      <!-- 列表卡片由 JS 动态插入 -->
+    </div>
+  </div>
+
+  <p class="mt-4 text-xs text-muted text-center">TCP 端口自动回退，首选 7391，若被占用则使用 7392~7395</p>
+</div>
+
+<script>
+  /* ---------- 全局状态 ---------- */
+  const toastEl = document.getElementById('toast');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const confirmModal = document.getElementById('confirmModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalMessage = document.getElementById('modalMessage');
+  const modalCancel = document.getElementById('modalCancel');
+  const modalConfirm = document.getElementById('modalConfirm');
+
+  let pendingConfirmAction = null;
+
+  /* ---------- 工具函数 ---------- */
+  function showToast(msg, duration = 2500) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(() => toastEl.classList.remove('show'), duration);
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes && bytes !== 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  function formatTime(ts) {
+    if (!ts) return '';
+    // "2026-11-14 15:21:00" 空格分隔在旧版 iOS Safari 会得到 Invalid Date，先转 ISO 形式
+    const d = new Date(String(ts).replace(' ', 'T'));
+    if (isNaN(d.getTime())) return String(ts);
+    return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function iconFor(type, filename) {
+    const ext = (filename || '').split('.').pop().toLowerCase();
+    if (type === 'text') return '📝';
+    if (['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext)) return '🖼️';
+    if (['pdf'].includes(ext)) return '📄';
+    if (['zip','rar','7z','tar','gz'].includes(ext)) return '📦';
+    if (['mp4','mov','mkv','avi'].includes(ext)) return '🎬';
+    if (['mp3','wav','flac','aac'].includes(ext)) return '🎵';
+    return '📎';
+  }
+
+  // 全局带超时的 fetch：服务偶发阻塞时页面绝不无限挂起，超时给出明确提示
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } catch (e) {
+      if (e && e.name === 'AbortError') {
+        throw new Error('服务无响应（请求超时），请稍后重试');
+      }
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /* ---------- 静态 SVG 常量（仅静态内容，可安全 innerHTML） ---------- */
+  const SVG = {
+    download: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>',
+    copy: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m-6 0l3 3m-3-3l3-3"></path></svg>',
+    trash: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>',
+    close: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>',
+    check: '<svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>',
+    terminal: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"></path></svg>',
+  };
+
+  /* ---------- 顶部 URL 与二维码 ---------- */
+  let activeUrl = '';
+
+  async function loadNetworkInfo() {
+    try {
+      const res = await fetchWithTimeout('/api/addresses');
+      const data = await res.json();
+      const addresses = (data.addresses || []).filter(a => !/127\.0\.0\.1|localhost/.test(a));
+
+      const origin = location.origin;
+      const isLocalOrigin = /127\.0\.0\.1|localhost/.test(origin);
+      activeUrl = isLocalOrigin ? (data.primary || addresses[0] || origin) : origin;
+
+      document.getElementById('networkUrl').textContent = activeUrl;
+      document.getElementById('qrImage').src = `/api/qrcode?url=${encodeURIComponent(activeUrl)}`;
+
+      const alts = addresses.filter(a => a !== activeUrl);
+      renderAltAddresses(alts);
+      renderCli();
+    } catch (e) {
+      document.getElementById('qrImage').src = '/api/qrcode';
+      document.getElementById('networkUrl').textContent = location.origin;
+      console.error('地址加载失败', e);
+    }
+  }
+
+  // Linux/命令行命令模板（随当前展示地址联动；列表/下载/上传/文本四条）
+  function renderCli() {
+    const base = activeUrl || location.origin;
+    document.getElementById('cliHint').textContent = [
+      `curl -s ${base}/api/list.txt`,
+      `curl -OJ ${base}/api/download/<ID>`,
+      `curl -F files=@<本地文件> ${base}/api/upload`,
+      `curl -F text=<内容> ${base}/api/text`,
+    ].join('\n');
+  }
+
+  function renderAltAddresses(alts) {
+    // 地址列表来自服务端，但一律 DOM + textContent 构建，杜绝任何注入路径
+    const box = document.getElementById('altAddresses');
+    box.textContent = '';
+    if (!alts || alts.length === 0) return;
+    const label = document.createElement('span');
+    label.className = 'text-[10px] text-slate-400 w-full';
+    label.textContent = '无法访问或速度慢？试试其他网段地址：';
+    box.appendChild(label);
+    for (const a of alts) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'text-xs px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-mono';
+      btn.textContent = a;
+      btn.addEventListener('click', () => switchAddress(a));
+      box.appendChild(btn);
+    }
+  }
+
+  function switchAddress(url) {
+    activeUrl = url;
+    document.getElementById('networkUrl').textContent = url;
+    document.getElementById('qrImage').src = `/api/qrcode?url=${encodeURIComponent(url)}`;
+    renderCli();
+    showToast('已切换为 ' + url);
+  }
+
+  document.getElementById('copyCliBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('cliHint').textContent)
+      .then(() => showToast('已复制命令行用法'))
+      .catch(() => showToast('复制失败：请手动选中命令复制'));
+  });
+
+  document.getElementById('copyUrlBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(activeUrl || location.origin)
+      .then(() => showToast('已复制局域网地址'))
+      .catch(() => showToast('复制失败：请手动选择地址复制'));
+  });
+
+  /* ---------- 列表渲染 ---------- */
+  let lastMaxId = 0;
+  let lastCount = 0;
+  let listInitialized = false;
+  let pollBusy = false;
+
+  async function loadList() {
+    try {
+      const res = await fetchWithTimeout('/api/transfers');
+      const data = await res.json();
+      renderList(data.transfers || []);
+      listInitialized = true;
+    } catch (e) {
+      showToast('加载列表失败');
+      console.error(e);
+    }
+  }
+
+  function iconBtn(title, svg, onClick, danger = false) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.title = title;
+    b.className = danger
+      ? 'p-2 text-red-500 hover:bg-red-50 rounded-lg transition'
+      : 'p-2 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition';
+    b.innerHTML = svg; // 静态常量，无动态数据
+    b.addEventListener('click', () => onClick(b));
+    return b;
+  }
+
+  function buildCard(item, isNew = false) {
+    const el = document.createElement('div');
+    el.className = 'flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white animate-fade-in' + (isNew ? ' new-card' : '');
+    if (isNew) {
+      setTimeout(() => el.classList.remove('new-card'), 4000);
+    }
+
+    // 左侧媒体：图片缩略图 / 类型图标
+    const ext = (item.filename || '').split('.').pop().toLowerCase();
+    if (item.type === 'file' && ['jpg','jpeg','png','gif','webp','bmp'].includes(ext)) {
+      const img = document.createElement('img');
+      img.src = `/api/download/${item.id}`;
+      img.alt = '缩略图';
+      img.className = 'thumb w-16 h-16 object-cover cursor-pointer';
+      img.addEventListener('click', () => window.open(`/api/download/${item.id}`, '_blank'));
+      el.appendChild(img);
+    } else {
+      const icon = document.createElement('div');
+      icon.className = 'w-16 h-16 flex items-center justify-center text-2xl bg-slate-100 rounded-xl border border-slate-200';
+      icon.textContent = iconFor(item.type, item.filename);
+      el.appendChild(icon);
+    }
+
+    // 中间信息：一律 textContent / 属性赋值，恶意文件名只会显示为纯文本（防 XSS）
+    const mid = document.createElement('div');
+    mid.className = 'flex-1 min-w-0';
+    const title = document.createElement('div');
+    title.className = 'text-sm font-medium text-slate-800 truncate';
+    const summary = item.type === 'text' ? (item.preview || item.filename || '') : (item.filename || '');
+    title.textContent = summary;
+    title.title = item.filename || '';
+    const meta = document.createElement('div');
+    meta.className = 'text-xs text-muted mt-0.5';
+    meta.textContent = `${formatBytes(item.filesize || 0)} · ${formatTime(item.created_at)} · ${item.sender_ip || '-'}`;
+    mid.appendChild(title);
+    mid.appendChild(meta);
+    el.appendChild(mid);
+
+    // 右侧操作：addEventListener，无动态拼接的 inline onclick
+    const actions = document.createElement('div');
+    actions.className = 'flex items-center gap-2 ml-3 sm:ml-0';
+    actions.appendChild(iconBtn('下载', SVG.download, () => downloadItem(item.id)));
+    if (item.type === 'text') {
+      actions.appendChild(iconBtn('复制', SVG.copy, (btn) => copyTextItem(item.id, btn)));
+    } else {
+      // Linux/命令行场景：复制该文件的 curl 下载命令
+      actions.appendChild(iconBtn('复制 curl 命令', SVG.terminal, (btn) => copyCurlCmd(item.id, btn)));
+    }
+    actions.appendChild(iconBtn('删除', SVG.trash, () => confirmDelete(item.id), true));
+    el.appendChild(actions);
+    return el;
+  }
+
+  // 单条文件的 curl 下载命令（-OJ 按服务端文件名保存），地址随当前展示地址联动
+  function curlBase() {
+    return (activeUrl || location.origin).replace(/\/$/, '');
+  }
+
+  async function copyCurlCmd(id, btn) {
+    const cmd = `curl -OJ ${curlBase()}/api/download/${id}`;
+    try {
+      await navigator.clipboard.writeText(cmd);
+      const orig = btn.innerHTML;
+      btn.innerHTML = SVG.check;
+      setTimeout(() => btn.innerHTML = orig, 1200);
+      showToast('已复制 curl 命令');
+    } catch (e) {
+      showToast('复制失败，命令：' + cmd);
+    }
+  }
+
+  function updateCount(n) {
+    document.getElementById('listCount').textContent = `(${n})`;
+  }
+
+  function renderList(items) {
+    const container = document.getElementById('listContainer');
+    const empty = document.getElementById('listEmpty');
+    updateCount(items.length);
+    lastCount = items.length;
+    lastMaxId = items.length ? Math.max(...items.map(i => i.id)) : 0;
+
+    if (items.length === 0) {
+      container.classList.add('hidden');
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    container.classList.remove('hidden');
+    container.textContent = '';
+
+    for (const item of items) {
+      container.appendChild(buildCard(item));
+    }
+  }
+
+  function prependCard(item) {
+    const container = document.getElementById('listContainer');
+    const empty = document.getElementById('listEmpty');
+    empty.classList.add('hidden');
+    container.classList.remove('hidden');
+    container.insertBefore(buildCard(item, true), container.firstChild);
+    lastMaxId = Math.max(lastMaxId, item.id);
+    lastCount += 1;
+    updateCount(lastCount);
+  }
+
+  /* ---------- 轮询：跨设备实时刷新（增量 + 在途锁，防重叠/防重复插入） ---------- */
+  function playNotify() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.3);
+    } catch (e) { /* 音频不可用时静默 */ }
+  }
+
+  async function pollList() {
+    if (pollBusy || document.hidden || !listInitialized) return;
+    pollBusy = true;
+    try {
+      const res = await fetchWithTimeout(`/api/transfers?after=${lastMaxId}`);
+      const data = await res.json();
+      const items = (data.transfers || []).sort((a, b) => a.id - b.id);
+      if (items.length) {
+        items.forEach(prependCard);
+        showToast(`收到 ${items.length} 条新传输`);
+        playNotify();
+      }
+      // 其他端删除过记录时总数对不上：全量重建一次
+      if (typeof data.count === 'number' && data.count !== lastCount) {
+        await loadList();
+      }
+    } catch (e) { /* 网络抖动静默重试 */ }
+    finally { pollBusy = false; }
+  }
+
+  setInterval(pollList, 3000);
+
+  /* ---------- 文本发送 ---------- */
+  const textInput = document.getElementById('textInput');
+  const sendTextBtn = document.getElementById('sendTextBtn');
+  const copyLastTextBtn = document.getElementById('copyLastTextBtn');
+
+  let lastTextId = null;
+  const MAX_TEXT_BYTES = 1024 * 1024; // 与服务端限制一致：1MB
+
+  sendTextBtn.addEventListener('click', async () => {
+    const content = textInput.value.trim();
+    if (!content) return;
+    if (new Blob([content]).size > MAX_TEXT_BYTES) {
+      showToast('文本过长（上限 1MB）');
+      return;
+    }
+    sendTextBtn.disabled = true;
+    sendTextBtn.textContent = '发送中…';
+    try {
+      const form = new FormData();
+      form.append('text', content);
+      const res = await fetchWithTimeout('/api/text', { method: 'POST', body: form });
+      const data = await res.json();
+      if (data.ok) {
+        lastTextId = data.transfer.id;
+        textInput.value = '';
+        copyLastTextBtn.disabled = false;
+        loadList();
+        showToast('文本已发送');
+      } else {
+        showToast(data.detail || '发送失败');
+      }
+    } catch (e) {
+      showToast(e.message || '发送失败');
+      console.error(e);
+    } finally {
+      sendTextBtn.disabled = false;
+      sendTextBtn.textContent = '发送';
+    }
+  });
+
+  textInput.addEventListener('input', () => {
+    sendTextBtn.disabled = !textInput.value.trim();
+  });
+
+  copyLastTextBtn.addEventListener('click', async () => {
+    if (!lastTextId) return;
+    const record = await getTransfer(lastTextId);
+    if (!record) return;
+    try {
+      await navigator.clipboard.writeText(record.content ?? record.filepath ?? '');
+      showToast('已复制文本');
+    } catch (e) {
+      showToast('复制失败：请检查浏览器剪贴板权限');
+    }
+  });
+
+  /* 单条详情（含文本全文）：列表 DTO 已瘦身不含全文 */
+  async function getTransfer(id) {
+    try {
+      const res = await fetchWithTimeout(`/api/transfers/${id}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.transfer || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function copyTextItem(id, btn) {
+    const record = await getTransfer(id);
+    if (!record) { showToast('记录不存在'); return; }
+    try {
+      await navigator.clipboard.writeText(record.content ?? record.filepath ?? '');
+      const orig = btn.innerHTML;
+      btn.innerHTML = SVG.check;
+      setTimeout(() => btn.innerHTML = orig, 1200);
+      showToast('已复制');
+    } catch (e) {
+      showToast('复制失败：请检查浏览器剪贴板权限，或手动选中文本复制');
+    }
+  }
+
+  /* ---------- 文件上传（XHR 实时进度） ---------- */
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const progressContainer = document.getElementById('progressContainer');
+  const selectedFilesBox = document.getElementById('selectedFiles');
+  const dropHint = document.getElementById('dropHint');
+  const uploadActionBar = document.getElementById('uploadActionBar');
+  const selectedStats = document.getElementById('selectedStats');
+  const uploadNowBtn = document.getElementById('uploadNowBtn');
+  const clearSelectedBtn = document.getElementById('clearSelectedBtn');
+
+  let selectedFilesList = [];
+
+  function renderSelectedFiles() {
+    if (!selectedFilesList.length) {
+      selectedFilesBox.classList.add('hidden');
+      selectedFilesBox.textContent = '';
+      uploadActionBar.classList.add('hidden');
+      return;
+    }
+    // 逐条文件预览：DOM + textContent 构建，文件名再怪也不会注入
+    selectedFilesBox.classList.remove('hidden');
+    selectedFilesBox.textContent = '';
+    for (const f of selectedFilesList) {
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg';
+      const ic = document.createElement('span');
+      ic.className = 'text-sm';
+      ic.textContent = iconFor('file', f.name);
+      const name = document.createElement('span');
+      name.className = 'flex-1 min-w-0 text-sm text-slate-700 truncate';
+      name.textContent = f.name;
+      name.title = f.name;
+      const size = document.createElement('span');
+      size.className = 'text-xs text-muted flex-shrink-0';
+      size.textContent = formatBytes(f.size);
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.title = '移除';
+      rm.className = 'p-1 text-slate-400 hover:text-red-500';
+      rm.innerHTML = SVG.close;
+      rm.addEventListener('click', () => {
+        const i = selectedFilesList.indexOf(f);
+        if (i >= 0) {
+          selectedFilesList.splice(i, 1);
+          renderSelectedFiles();
+        }
+      });
+      row.append(ic, name, size, rm);
+      selectedFilesBox.appendChild(row);
+    }
+    // 操作栏：统计 + 上传按钮
+    const total = selectedFilesList.reduce((s, f) => s + (f.size || 0), 0);
+    selectedStats.textContent = `已选 ${selectedFilesList.length} 个文件 · 共 ${formatBytes(total)}`;
+    uploadActionBar.classList.remove('hidden');
+  }
+
+  clearSelectedBtn.addEventListener('click', () => {
+    selectedFilesList = [];
+    renderSelectedFiles();
+  });
+
+  // 点击“上传”按钮才真正开始：并发上传所有选中文件
+  uploadNowBtn.addEventListener('click', () => uploadAllSelected());
+
+  // 注意：fileInput 已覆盖整个 dropZone（absolute inset-0 z-10），点击原生落在 input 上。
+  // 不要再监听 dropZone click 调 fileInput.click()——手机浏览器中同一手势双重 click()
+  // 会导致文件选择器异常（选完又弹出/无法再选），表现为“上传一遍后没法再上传”。
+  // 拖拽上传仍由 dragover/drop 事件处理。
+
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); dropHint.classList.remove('opacity-0'); dropHint.classList.add('opacity-100'); });
+  dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.classList.remove('drag-over'); dropHint.classList.remove('opacity-100'); dropHint.classList.add('opacity-0'); });
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    dropHint.classList.remove('opacity-100'); dropHint.classList.add('opacity-0');
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length) {
+      // 仅加入待上传列表，等用户点击“上传”
+      selectedFilesList = [...selectedFilesList, ...files];
+      renderSelectedFiles();
+    }
+  });
+
+  fileInput.addEventListener('change', () => {
+    const files = Array.from(fileInput.files);
+    if (files.length) {
+      // 仅加入待上传列表，等用户点击“上传”
+      selectedFilesList = [...selectedFilesList, ...files];
+      renderSelectedFiles();
+    }
+    fileInput.value = '';
+  });
+
+  // 逐个上传：多选时按顺序一个一个传，每个文件独立进度条、速率与状态。
+  // 不再把所有文件打包进一个请求——十几个大文件的总体积会超过服务端
+  // 4GB 单请求上限被整体拒绝（413），一个都存不下来（2026-11-28 实测教训）；
+  // 单文件单请求同时带来：单个失败不影响其余、失败原因逐文件可见、可重试。
+  const FRONT_MAX_FILE = 2 * 1024 * 1024 * 1024; // 与 app.py MAX_FILE_SIZE 保持一致
+
+  function buildUploadRow(it) {
+    const row = document.createElement('div');
+    row.className = 'rounded-lg bg-slate-50 border border-slate-100 px-2.5 py-2 space-y-1.5';
+
+    const top = document.createElement('div');
+    top.className = 'flex items-center gap-2 text-xs text-slate-600';
+    const ic = document.createElement('span');
+    ic.textContent = iconFor('file', it.file.name);
+    const nm = document.createElement('span');
+    nm.className = 'flex-1 min-w-0 truncate font-medium text-slate-700';
+    nm.textContent = it.file.name;
+    nm.title = it.file.name;
+    const sz = document.createElement('span');
+    sz.className = 'text-muted flex-shrink-0';
+    sz.textContent = formatBytes(it.file.size);
+    top.append(ic, nm, sz);
+
+    const track = document.createElement('div');
+    track.className = 'progress-track';
+    const fill = document.createElement('div');
+    fill.className = 'progress-fill';
+    fill.style.width = '0%';
+    track.appendChild(fill);
+
+    const foot = document.createElement('div');
+    foot.className = 'flex justify-between items-center gap-2 text-xs text-muted';
+    const st = document.createElement('span');
+    st.className = 'text-muted';
+    st.textContent = '等待中';
+    const spd = document.createElement('span');
+    spd.className = 'flex-shrink-0';
+    spd.textContent = formatBytes(it.file.size);
+    foot.append(st, spd);
+
+    const err = document.createElement('div');
+    err.className = 'hidden text-xs text-red-500 break-all';
+
+    row.append(top, track, foot, err);
+    it.fill = fill; it.st = st; it.spd = spd; it.err = err;
+    it.lastLoaded = 0; it.lastTime = Date.now();
+    return row;
+  }
+
+  function rowReset(it) {
+    it.status = 'pending';
+    it.fill.style.width = '0%';
+    it.fill.style.background = '';
+    it.st.className = 'text-muted';
+    it.st.textContent = '等待中';
+    it.spd.textContent = formatBytes(it.file.size);
+    it.err.classList.add('hidden');
+    it.err.textContent = '';
+    it.lastLoaded = 0; it.lastTime = Date.now();
+  }
+
+  function rowDone(it) {
+    it.status = 'done';
+    it.fill.style.width = '100%';
+    it.fill.style.background = '#10b981';
+    it.st.className = 'text-green-600 font-medium';
+    it.st.textContent = '完成';
+    it.spd.textContent = formatBytes(it.file.size);
+    it.err.classList.add('hidden');
+    it.err.textContent = '';
+  }
+
+  function rowFail(it, msg) {
+    if (it.status === 'done') return; // 已完成的行不受迟到的 abort/error 影响
+    it.status = 'failed';
+    it.fill.style.background = '#ef4444';
+    it.st.className = 'text-red-500 font-medium';
+    it.st.textContent = '失败';
+    it.spd.textContent = '';
+    if (msg) { it.err.textContent = msg; it.err.classList.remove('hidden'); }
+  }
+
+  function uploadOneFile(it) {
+    return new Promise((resolve) => {
+      const fd = new FormData();
+      fd.append('files', it.file);
+
+      const xhr = new XMLHttpRequest();
+      it.xhr = xhr;
+
+      xhr.upload.addEventListener('progress', (e) => {
+        it.status = 'uploading';
+        if (!e.lengthComputable) return;
+        const percent = e.total ? Math.round((e.loaded / e.total) * 100) : 100;
+        it.fill.style.width = percent + '%';
+        it.st.className = 'text-slate-600';
+        it.st.textContent = `${percent}% · ${formatBytes(e.loaded)}/${formatBytes(e.total)}`;
+        const now = Date.now();
+        const dt = (now - it.lastTime) / 1000;
+        const dLoaded = e.loaded - it.lastLoaded;
+        if (dt > 0.5) {
+          const kbps = (dLoaded / 1024) / dt;
+          it.spd.textContent = kbps >= 1024 ? (kbps / 1024).toFixed(2) + ' MB/s' : kbps.toFixed(1) + ' KB/s';
+          it.lastLoaded = e.loaded;
+          it.lastTime = now;
+        }
+      });
+
+      xhr.addEventListener('load', () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          let ok = true, msg = '';
+          try {
+            const r = (JSON.parse(xhr.responseText).results || [])[0];
+            if (r && r.ok === false) { ok = false; msg = r.error || '上传失败'; }
+          } catch (e) { /* 兼容旧响应格式 */ }
+          if (ok) rowDone(it); else rowFail(it, msg);
+        } else {
+          // 服务端拒绝（413 等）：展示具体原因，而不是笼统的“上传失败”
+          let msg = `上传失败（HTTP ${xhr.status}）`;
+          try {
+            const d = JSON.parse(xhr.responseText);
+            if (d && d.detail) msg = d.detail;
+          } catch (e) { /* 保留状态码提示 */ }
+          rowFail(it, msg);
+        }
+        resolve();
+      });
+      xhr.addEventListener('error', () => { rowFail(it, '网络错误，连接中断'); resolve(); });
+      xhr.addEventListener('abort', () => { rowFail(it, '已取消'); resolve(); });
+
+      xhr.open('POST', '/api/upload');
+      xhr.send(fd);
+    });
+  }
+
+  async function uploadAllSelected() {
+    const files = [...selectedFilesList];
+    if (!files.length) {
+      showToast('请先选择文件');
+      return;
+    }
+
+    // 开始上传：清空待上传列表并隐藏预览区
+    selectedFilesList = [];
+    renderSelectedFiles();
+    progressContainer.classList.remove('hidden');
+
+    const items = files.map(f => ({ file: f, status: 'pending', tooBig: f.size > FRONT_MAX_FILE, xhr: null }));
+
+    const card = document.createElement('div');
+    card.className = 'glass-card p-3 rounded-xl animate-fade-in';
+
+    const head = document.createElement('div');
+    head.className = 'flex items-center gap-2 mb-2';
+    const headLeft = document.createElement('div');
+    headLeft.className = 'flex-1 min-w-0 text-sm font-semibold text-slate-800 truncate';
+    headLeft.textContent = `正在上传 ${files.length} 个文件`;
+    const status = document.createElement('span');
+    status.className = 'text-xs text-muted flex-shrink-0';
+    status.textContent = '排队中';
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'btn-ghost px-2 py-1 text-xs flex-shrink-0';
+    cancelBtn.textContent = '取消';
+    head.append(headLeft, status, cancelBtn);
+
+    const list = document.createElement('div');
+    list.className = 'space-y-1.5 mb-2 max-h-56 overflow-y-auto';
+    items.forEach(it => list.appendChild(buildUploadRow(it)));
+    // 预检：超过单文件 2GB 上限的直接标失败，不发起注定被拒的 2GB 级传输
+    items.forEach(it => { if (it.tooBig) rowFail(it, `超过单文件 2GB 上限（${formatBytes(it.file.size)}）`); });
+
+    const btns = document.createElement('div');
+    btns.className = 'hidden justify-end gap-2';
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'btn-primary px-3 py-1.5 text-xs';
+    retryBtn.textContent = '重试失败文件';
+    const dismissBtn = document.createElement('button');
+    dismissBtn.type = 'button';
+    dismissBtn.className = 'btn-ghost px-3 py-1.5 text-xs';
+    dismissBtn.textContent = '关闭';
+    btns.append(retryBtn, dismissBtn);
+
+    card.append(head, list, btns);
+    progressContainer.appendChild(card);
+
+    let cancelled = false;
+    cancelBtn.addEventListener('click', () => {
+      if (cancelled) return;
+      cancelled = true;
+      cancelBtn.classList.add('hidden');
+      items.forEach(it => { if (it.status === 'pending') rowFail(it, '已取消'); });
+      const cur = items.find(i => i.status === 'uploading');
+      if (cur && cur.xhr) cur.xhr.abort();
+    });
+
+    const finishBatch = () => {
+      cancelBtn.classList.add('hidden');
+      retryBtn.disabled = false;
+      dismissBtn.disabled = false;
+      const okN = items.filter(i => i.status === 'done').length;
+      const failN = items.filter(i => i.status === 'failed').length;
+      if (failN === 0) {
+        status.textContent = `全部完成（${okN} 个）`;
+        status.className = 'text-xs text-green-600 font-medium flex-shrink-0';
+        showToast(`已上传 ${okN} 个文件`);
+        setTimeout(() => {
+          card.remove();
+          if (!progressContainer.children.length) progressContainer.classList.add('hidden');
+        }, 2000);
+      } else {
+        status.textContent = `完成 ${okN}/${items.length}`;
+        status.className = 'text-xs text-red-500 font-medium flex-shrink-0';
+        showToast(`${okN} 个成功，${failN} 个失败`);
+        btns.classList.remove('hidden');
+        btns.classList.add('flex');
+      }
+      loadList();
+    };
+
+    const runBatch = async () => {
+      cancelled = false;
+      retryBtn.disabled = true;
+      dismissBtn.disabled = true;
+      const queue = items.filter(i => i.status === 'pending');
+      let idx = 0;
+      for (const it of queue) {
+        idx++;
+        status.textContent = `上传中 ${idx}/${queue.length}`;
+        await uploadOneFile(it);
+        if (it.status === 'done') loadList();
+        if (cancelled) break;
+      }
+      finishBatch();
+    };
+
+    retryBtn.addEventListener('click', () => {
+      items.forEach(it => { if (it.status === 'failed' && !it.tooBig) rowReset(it); });
+      runBatch();
+    });
+    dismissBtn.addEventListener('click', () => {
+      card.remove();
+      if (!progressContainer.children.length) progressContainer.classList.add('hidden');
+    });
+
+    runBatch();
+  }
+
+  /* ---------- 下载 ---------- */
+  // 桌面模式（exe 窗口 URL 带 ?desktop=1）：经监督进程控制端点弹 tkinter
+  // "另存为"对话框并直接复制文件到所选路径（绕开 pywebview js_api 的
+  // COM 死锁问题）。网页模式（手机/普通浏览器）：保持浏览器下载行为。
+  const DESKTOP_CTRL = `http://127.0.0.1:${(parseInt(location.port, 10) || 7391) + 100}`;
+
+  function isDesktopMode() {
+    return new URLSearchParams(location.search).has('desktop');
+  }
+
+  async function downloadItem(id) {
+    if (isDesktopMode()) {
+      await desktopDownload(id);
+      return;
+    }
+    let filename = `transfer_${id}`;
+    const record = await getTransfer(id);
+    if (record && record.filename) filename = record.filename;
+    const a = document.createElement('a');
+    a.href = `/api/download/${id}`;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast('开始下载');
+  }
+
+  async function desktopDownload(id) {
+    try {
+      const record = await getTransfer(id);
+      if (!record) { showToast('记录不存在'); return; }
+
+      // 1) 弹另存为对话框（用户可能停留很久，超时给 3 分钟）
+      let dest;
+      try {
+        const r = await fetchWithTimeout(`${DESKTOP_CTRL}/desktop/select-save`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: record.filename || `transfer_${id}` }),
+        }, 180000);
+        const d = await r.json();
+        dest = d.path;
+      } catch (e) {
+        showToast('保存对话框不可用：' + e.message);
+        return;
+      }
+      if (!dest) return; // 用户取消
+
+      // 2) 复制文件到所选路径（大文件给 10 分钟）
+      showToast('正在保存…');
+      const r2 = await fetchWithTimeout(`${DESKTOP_CTRL}/desktop/save-transfer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, path: dest }),
+      }, 600000);
+      const res = await r2.json();
+      if (res && res.ok) {
+        showToast('已保存到 ' + res.path);
+      } else {
+        showToast((res && res.error) || '保存失败');
+      }
+    } catch (e) {
+      showToast('保存失败：' + (e.message || e));
+    }
+  }
+
+  /* ---------- 删除 ---------- */
+  async function deleteItem(id) {
+    try {
+      const res = await fetchWithTimeout(`/api/transfers/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        loadList();
+        showToast('已删除');
+      } else {
+        showToast('删除失败');
+      }
+    } catch (e) {
+      showToast('删除失败');
+    }
+  }
+
+  function confirmDelete(id) {
+    modalTitle.textContent = '删除文件';
+    modalMessage.textContent = '确定删除这条传输记录吗？关联的本地文件也会一同删除，此操作不可恢复。';
+    pendingConfirmAction = () => deleteItem(id);
+    modalOverlay.classList.add('open');
+    confirmModal.classList.add('open');
+  }
+
+  /* ---------- 清除（两档） ---------- */
+  async function doClear(withFiles) {
+    try {
+      const res = await fetchWithTimeout(`/api/transfers${withFiles ? '?files=true' : ''}`, { method: 'DELETE' });
+      if (res.ok) {
+        loadList();
+        showToast(withFiles ? '已清除记录和所有上传文件' : '已清除记录（文件已保留）');
+      } else {
+        showToast('清除失败');
+      }
+    } catch (e) {
+      showToast('清除失败');
+    }
+  }
+
+  function confirmClear(withFiles) {
+    const hasItems = lastCount > 0;
+    if (withFiles) {
+      modalTitle.textContent = '⚠️ 清除数据和记录';
+      modalMessage.textContent = '将删除全部传输记录，并永久删除 uploads 文件夹中所有已上传的文件（含未在列表中显示的历史遗留文件）！删除后无法恢复，请确认这些文件不再需要。';
+    } else {
+      modalTitle.textContent = '清除记录';
+      modalMessage.textContent = hasItems
+        ? '将仅删除传输记录，已上传的文件仍保留在 uploads 文件夹中；之后可用「清除数据和记录」一并删除。'
+        : '当前没有传输记录。';
+    }
+    pendingConfirmAction = hasItems || withFiles ? () => doClear(withFiles) : null;
+    if (!pendingConfirmAction) {
+      showToast('当前没有传输记录');
+      return;
+    }
+    modalOverlay.classList.add('open');
+    confirmModal.classList.add('open');
+  }
+
+  document.getElementById('clearRecordsBtn').addEventListener('click', () => confirmClear(false));
+  document.getElementById('clearAllBtn').addEventListener('click', () => confirmClear(true));
+
+  modalCancel.addEventListener('click', closeConfirm);
+  modalOverlay.addEventListener('click', closeConfirm);
+  modalConfirm.addEventListener('click', () => {
+    if (pendingConfirmAction) pendingConfirmAction();
+    closeConfirm();
+  });
+
+  function closeConfirm() {
+    modalOverlay.classList.remove('open');
+    confirmModal.classList.remove('open');
+    pendingConfirmAction = null;
+  }
+
+  /* ---------- 初始化 ---------- */
+  loadNetworkInfo();
+  loadList();
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) pollList();
+  });
+</script>
+</body>
+</html>

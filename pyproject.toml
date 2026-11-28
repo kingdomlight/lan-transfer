@@ -1,0 +1,28 @@
+[project]
+name = "lan-file-transfer"
+version = "1.1.0"
+description = "局域网文件互传 Web 项目（类似 LocalSend / AirDrop 的轻量网页版，支持桌面 exe）"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "python-multipart",
+    "qrcode[pil]",
+    "Pillow",
+    "pywebview==6.2.1",
+    "pythonnet==3.2.1",
+    "psutil>=7.2.2",
+]
+
+[project.scripts]
+lan-file-transfer = "main:main"
+
+[tool.uv]
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.22.3",
+    "pytest>=8.0",
+    "httpx>=0.27",
+]
+# 使用 uv 管理依赖：uv sync / uv run main.py；打包：build_exe.bat（调用 lan-transfer.spec）
