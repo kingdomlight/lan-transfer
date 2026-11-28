@@ -4,7 +4,7 @@
 //   2. 用 tailwind.gen.css 的内容替换 index.html 中的占位符注释 __TAILWIND_CSS__（保留 style 标签）
 // 生成后可删除 tailwind.gen.css。样式内联在 index.html 中，打包 exe 无需额外资源文件。
 module.exports = {
-  content: ["./index.html"],
+  content: ["./index.html"], // 在 frontend/ 目录下运行 npx 命令
   theme: {
     extend: {
       colors: {

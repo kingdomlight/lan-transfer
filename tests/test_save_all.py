@@ -7,7 +7,7 @@ import sqlite3
 
 import pytest
 
-import main as main_mod
+from lan_transfer import main as main_mod
 
 
 @pytest.fixture()
@@ -41,7 +41,7 @@ def prepared_db(tmp_path, monkeypatch):
     conn.commit()
     conn.close()
 
-    monkeypatch.setattr(main_mod, "_base_dir", lambda: str(tmp_path))
+    monkeypatch.setattr(main_mod, "_data_dir", lambda: str(tmp_path))
     return tmp_path
 
 

@@ -263,8 +263,8 @@ wheels = [
 
 [[package]]
 name = "lan-file-transfer"
-version = "1.3.0"
-source = { virtual = "." }
+version = "1.4.0"
+source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "pillow" },

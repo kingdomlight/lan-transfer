@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
 
-datas = [('index.html', '.')]
+datas = [('frontend/index.html', '.'), ('assets/app_icon.png', 'assets')]
 binaries = []
 hiddenimports = ['pywebview']
 tmp_ret = collect_all('webview')
@@ -9,8 +9,8 @@ datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 
 a = Analysis(
-    ['main.py'],
-    pathex=[],
+    ['backend/src/lan_transfer/main.py'],
+    pathex=['backend/src'],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
@@ -42,5 +42,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['app_icon.ico'],
+    icon=['assets/app_icon.ico'],
 )

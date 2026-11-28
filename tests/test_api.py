@@ -9,7 +9,7 @@ import threading
 import pytest
 from fastapi.testclient import TestClient
 
-import app as app_mod
+from lan_transfer import app as app_mod
 
 
 @pytest.fixture()

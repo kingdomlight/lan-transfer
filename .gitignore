@@ -20,3 +20,6 @@ __pycache__/
 
 # 工作区配置（会话计划等，不属于项目）
 .zcode/
+
+# Python 构建
+*.egg-info/

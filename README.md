@@ -2,20 +2,43 @@
 
 类似 LocalSend / AirDrop 的轻量网页版：电脑与手机在同一局域网内双向互传文件与文本。
 单端口（首选 7391，冲突自动回退 7392~7395），手机扫码即连，无需安装任何客户端。
-一键批量下载：桌面版「保存全部到文件夹」（弹原生选框直接复制），网页版「下载全部（ZIP）」。
+一键批量下载：桌面版「保存全部/选中到文件夹」（弹原生选框直接复制），网页版「下载全部/选中（ZIP）」。
 
-## 下载（免安装 exe）
+## 项目结构
 
-已打包好的单文件程序在 [Releases](https://github.com/kingdomlight/lan-transfer/releases/latest) 下载，双击即用。
-数据（uploads/transfers.db/app.log）自动保存在 exe 同目录，删除目录即完全卸载。
+```
+lan-transfer/
+├── backend/
+│   └── src/
+│       └── lan_transfer/     # Python 包（src 布局）
+│           ├── app.py        # FastAPI 后端 + SQLite 数据层 + 二维码 + API
+│           └── main.py       # 桌面入口：GUI 进程 / 监督进程（控制端点+看门狗）/ 服务进程
+├── frontend/
+│   ├── index.html            # 单页前端（样式内联，离线可用，见下方 CSS 再生成）
+│   ├── tailwind.config.js
+│   └── tailwind.input.css
+├── assets/                   # 应用图标
+├── tests/                    # pytest（29 用例）
+├── lan-transfer.spec         # PyInstaller 打包配置（唯一来源）
+├── build_exe.bat
+├── pyproject.toml
+└── README.md
+```
+
+## 首次运行与数据目录（exe）
+
+- **判断首次使用**：exe 旁既没有 `data-dir.txt` 指针、也没有 `transfers.db` → 弹原生对话框让用户选择数据文件夹
+- 数据库（transfers.db）、上传文件（uploads/）、运行日志（app.log）**全部保存在所选目录**，exe 旁只生成一个 `data-dir.txt` 指针文件
+- **老用户**（exe 旁已有 transfers.db）静默沿用原位置，绝不弹框、绝不移动已有数据
+- 想换数据目录：删除 exe 旁的 `data-dir.txt`，下次启动重新选择
+- 取消选择：数据暂存 exe 旁（结果也会记入指针，不会每次重复询问）
 
 ## 运行
 
 ```bash
 uv sync
-uv run main.py                # 桌面模式（原生窗口 + 下载可另存为）
-uv run main.py --server-only  # 纯服务器模式（手机扫码用，不弹窗口）
-uv run lan-file-transfer      # 等价于 uv run main.py（pyproject scripts 入口）
+uv run lan-file-transfer                    # 桌面模式（原生窗口 + 下载可另存为）
+uv run lan-file-transfer --server-only      # 纯服务器模式（手机扫码用，不弹窗口）
 ```
 
 ## 打包 exe（发给朋友，单文件免安装）
@@ -23,16 +46,6 @@ uv run lan-file-transfer      # 等价于 uv run main.py（pyproject scripts 入
 ```bash
 build_exe.bat   # 产物 dist\lan-transfer.exe；打包参数唯一来源 lan-transfer.spec
 ```
-
-## 目录说明
-
-| 文件 | 作用 |
-|---|---|
-| `app.py` | FastAPI 后端 + SQLite 数据层 + 二维码 + API |
-| `index.html` | 单页前端（样式内联，离线可用，见下方 CSS 再生成） |
-| `main.py` | 桌面入口：GUI 进程 / 监督进程（控制端点 + 看门狗）/ 服务进程 |
-| `lan-transfer.spec` | PyInstaller 打包配置（唯一来源） |
-| `uploads/`、`transfers.db` | 运行时生成：上传文件与传输记录 |
 
 ## 安全机制
 
@@ -59,11 +72,12 @@ curl -F files=@报告.pdf http://<电脑IP>:7391/api/upload
 curl -F text="一段内容" http://<电脑IP>:7391/api/text
 ```
 
-## 离线样式再生成（改了 index.html 的类名后）
+## 离线样式再生成（改了 frontend/index.html 的类名后）
 
 ```bash
+cd frontend
 npx -y tailwindcss@3.4.17 -c tailwind.config.js -i tailwind.input.css -o tailwind.gen.css --minify
-# 然后用 tailwind.gen.css 内容替换 index.html 中 <style>__TAILWIND_CSS__</style> 的占位符
+# 然后用 tailwind.gen.css 内容替换 index.html 中第一个 <style>…</style> 块，删除 tailwind.gen.css
 ```
 
 ## 测试

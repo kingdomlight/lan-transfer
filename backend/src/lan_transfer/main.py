@@ -23,19 +23,26 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import uvicorn
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # backend/src
 
 # ---------------------------------------------------------------------------
 # --windowed 打包（无 cmd 黑窗）下 sys.stdout/stderr 为 None，
-# 任何 print / logging 都会立即崩溃。这里最先重定向到 exe 旁的 app.log，
-# 兼顾安全与可排查性（朋友用 exe 出问题时可提供该日志）。
-# 放在 import app 之前：multiprocessing spawn 的服务子进程同样执行本段。
+# 任何 print / logging 都会立即崩溃。这里最先重定向到数据目录的 app.log
+# （尚未确定数据目录时先落在 exe/脚本旁兜底），兼顾安全与可排查性。
+# 放在 import lan_transfer.app 之前：multiprocessing spawn 的服务子进程同样执行本段，
+# 且其环境里 LFT_DATA_DIR 已由 GUI 进程注入，日志直接随数据目录走。
 # ---------------------------------------------------------------------------
-def _ensure_stdio() -> None:
+def _ensure_stdio(preferred_dir: str | None = None) -> None:
     try:
-        base = (os.path.dirname(sys.executable)
+        if preferred_dir:
+            base = preferred_dir
+        else:
+            env = os.environ.get("LFT_DATA_DIR")
+            base = (env if env and os.path.isdir(env) else None) or (
+                os.path.dirname(sys.executable)
                 if getattr(sys, "frozen", False)
-                else os.path.dirname(os.path.abspath(__file__)))
+                else os.path.dirname(os.path.abspath(__file__))
+            )
         log_path = os.path.join(base, "app.log")
         # 日志轮转：超过 2MB 时改名 .old 重新开始，防止无限膨胀
         try:
@@ -47,9 +54,9 @@ def _ensure_stdio() -> None:
         except OSError:
             pass
         log = lambda: open(log_path, "a", encoding="utf-8", buffering=1)
-        if sys.stdout is None:
+        if sys.stdout is None or preferred_dir:
             sys.stdout = log()
-        if sys.stderr is None:
+        if sys.stderr is None or preferred_dir:
             sys.stderr = log()
     except OSError:
         if sys.stdout is None:
@@ -136,15 +143,99 @@ SELECTED_PORT = pick_free_port()
 BASE_URL = f"http://{get_local_ip()}:{SELECTED_PORT}"
 
 
-def _base_dir() -> str:
+def _exe_dir() -> str:
+    """exe/脚本旁的默认位置：exe 模式为 exe 目录；开发模式为项目根（含 pyproject.toml）"""
     if getattr(sys, "frozen", False):
         return os.path.dirname(sys.executable)
+    d = os.path.dirname(os.path.abspath(__file__))
+    for _ in range(4):
+        if os.path.exists(os.path.join(d, "pyproject.toml")):
+            return d
+        parent = os.path.dirname(d)
+        if parent == d:
+            break
+        d = parent
     return os.path.dirname(os.path.abspath(__file__))
+
+
+def _data_dir() -> str:
+    """数据目录（transfers.db / uploads / app.log）。
+    GUI 进程首次选择后通过 LFT_DATA_DIR 环境变量注入整条进程链"""
+    env = os.environ.get("LFT_DATA_DIR")
+    if env and os.path.isdir(env):
+        return env
+    return _exe_dir()
+
+
+def _pick_data_dir_dialog() -> str | None:
+    """首次使用的原生对话框：先说明用途，再选文件夹。取消返回 None"""
+    try:
+        import tkinter as tk
+        from tkinter import filedialog, messagebox
+
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+        messagebox.showinfo(
+            "局域网文件互传 · 首次使用",
+            "请选择一个文件夹，用于保存：\n\n"
+            "  · 传输记录数据库（transfers.db）\n"
+            "  · 接收到的上传文件（uploads）\n"
+            "  · 运行日志\n\n"
+            "建议放在文档、D 盘或移动硬盘，勿选系统盘根目录。",
+            parent=root,
+        )
+        path = filedialog.askdirectory(
+            title="选择数据保存文件夹", parent=root, initialdir=os.path.expanduser("~")
+        )
+        root.destroy()
+        return path or None
+    except Exception as e:
+        print(f"数据目录对话框异常: {e}", flush=True)
+        return None
+
+
+DATA_POINTER = "data-dir.txt"  # exe 旁唯一生成的文件：记录用户选择的数据目录
+
+
+def resolve_data_dir(base_dir: str | None = None, ask=None, persist: bool | None = None) -> str:
+    """确定数据目录（仅 exe 用户可见交互，开发模式默认沿用脚本目录）：
+    1. exe 旁已有 data-dir.txt 指针 → 直接沿用（指针指向的目录消失则重新选择）
+    2. exe 旁已有 transfers.db → 老用户静默沿用，绝不弹框、绝不移动已有数据
+    3. 真正首次使用 → 弹原生对话框选择；取消则回退 exe 目录
+    结果写回指针文件。ask 参数供测试注入目录选择函数。"""
+    base = base_dir or _exe_dir()
+    if persist is None:
+        persist = getattr(sys, "frozen", False)
+    pointer = os.path.join(base, DATA_POINTER)
+    if os.path.exists(pointer):
+        try:
+            saved = open(pointer, encoding="utf-8", errors="ignore").read().strip()
+            if saved and os.path.isdir(saved):
+                return saved
+        except OSError:
+            pass
+    if os.path.exists(os.path.join(base, "transfers.db")):
+        return base
+    chosen = ask() if ask else None
+    if not chosen:
+        chosen = base
+    try:
+        os.makedirs(chosen, exist_ok=True)
+    except OSError:
+        chosen = base
+    if persist:
+        try:
+            with open(pointer, "w", encoding="utf-8") as f:
+                f.write(chosen)
+        except OSError:
+            pass
+    return chosen
 
 
 def _db_get_transfer(transfer_id: int):
     """轻量 SQLite 查询（监督进程控制端点使用，不加载 FastAPI）"""
-    db_path = os.path.join(_base_dir(), "transfers.db")
+    db_path = os.path.join(_data_dir(), "transfers.db")
     try:
         conn = sqlite3.connect(db_path, timeout=15)
         conn.row_factory = sqlite3.Row
@@ -291,7 +382,7 @@ def save_transfer(transfer_id: int, dest_path: str):
 def _db_list_file_transfers(ids: list[int] | None = None) -> list[dict]:
     """读取文件类传输记录（监督进程只读 SQLite，WAL 模式下与服务进程并发安全）；
     ids 不为空时仅返回所选记录"""
-    db_path = os.path.join(_base_dir(), "transfers.db")
+    db_path = os.path.join(_data_dir(), "transfers.db")
     try:
         conn = sqlite3.connect(db_path, timeout=15)
         try:
@@ -382,7 +473,7 @@ def save_all_files(dest_dir: str, ids: list[int] | None = None):
 def server_process_entry(port: int) -> None:
     """独立子进程跑 HTTP 服务：自己的主线程跑事件循环，与 GUI 进程零干扰"""
     os.environ["LFT_PORT"] = str(port)  # import app 前注入，保证 BASE_URL/二维码端口一致
-    from app import app  # 延迟 import：重依赖只进服务子进程
+    from lan_transfer.app import app  # 延迟 import：重依赖只进服务子进程
 
     # 自监控：监督进程被硬杀时（如关窗流程里 GUI 直接 terminate 监督进程，
     # 它来不及带走本进程），本进程自动退出，不留孤儿占用端口/app.log
@@ -784,6 +875,13 @@ def run_desktop() -> None:
     SELECTED_PORT = pick_free_port()
     BASE_URL = f"http://{get_local_ip()}:{SELECTED_PORT}"
 
+    # 数据目录：首次使用（exe 旁无指针且无数据库）弹原生对话框让用户选择；
+    # 老用户（exe 旁已有数据库）静默沿用，绝不移动已有数据。
+    # 结果通过 LFT_DATA_DIR 注入监督/服务子进程，日志也随之重定向。
+    data_dir = resolve_data_dir(ask=(_pick_data_dir_dialog if getattr(sys, "frozen", False) else None))
+    os.environ["LFT_DATA_DIR"] = data_dir
+    _ensure_stdio(data_dir)
+
     install_stderr_filter()  # 消除 pywebview 已知噪音刷屏（不影响真实错误输出）
 
     # 快速打开：GUI 进程已瘦身（不加载 FastAPI 全家桶），窗口先显示"启动中"
@@ -811,7 +909,7 @@ def run_desktop() -> None:
     print("  局域网文件互传（桌面版）已启动", flush=True)
     print(f"  本地访问：http://127.0.0.1:{SELECTED_PORT}", flush=True)
     print(f"  手机扫码：{BASE_URL}", flush=True)
-    print(f"  数据目录：{_base_dir()}", flush=True)
+    print(f"  数据目录：{_data_dir()}", flush=True)
     print("  关闭窗口即退出服务", flush=True)
     print("=" * 50 + "\n", flush=True)
 
@@ -826,12 +924,17 @@ def run_desktop() -> None:
 
 
 def run_server() -> None:
+    # 数据目录解析（exe 首次使用同样弹框选择），必须在 import app 之前注入
+    data_dir = resolve_data_dir(ask=(_pick_data_dir_dialog if getattr(sys, "frozen", False) else None))
+    os.environ["LFT_DATA_DIR"] = data_dir
+    _ensure_stdio(data_dir)
     os.environ["LFT_PORT"] = str(SELECTED_PORT)  # 与 uvicorn 实际监听端口保持一致
-    from app import app  # 服务器模式：主线程加载 FastAPI
+    from lan_transfer.app import app  # 服务器模式：主线程加载 FastAPI
     print("\n" + "=" * 50)
     print("  局域网文件互传（服务器模式）已启动")
     print(f"  本地访问：http://127.0.0.1:{SELECTED_PORT}")
     print(f"  手机扫码：{BASE_URL}")
+    print(f"  数据目录：{data_dir}")
     print("=" * 50 + "\n")
     # 服务器模式下可选自动打开系统浏览器
     if "--open-browser" in sys.argv:

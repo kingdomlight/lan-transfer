@@ -20,22 +20,33 @@ from fastapi.middleware.cors import CORSMiddleware
 # ---------------------------------------------------------------------------
 import sys
 
-def _resolve_base_dir() -> Path:
-    """代码/资源目录：PyInstaller 打包后资源在 sys._MEIPASS 临时解包目录"""
+def _resolve_index_html() -> Path:
+    """前端页面位置：打包后在 sys._MEIPASS 临时解包目录；
+    开发模式在仓库 frontend/ 目录（兼容旧版平铺位置）"""
     if getattr(sys, "frozen", False):
-        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
-    return Path(__file__).resolve().parent
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / "index.html"
+    here = Path(__file__).resolve().parent
+    for base in [here.parent, here.parent.parent, here.parent.parent.parent,
+                 here.parent.parent.parent.parent]:
+        for cand in (base / "frontend" / "index.html", base / "index.html"):
+            if cand.exists():
+                return cand
+    return here / "frontend" / "index.html"
 
 def _resolve_data_dir() -> Path:
-    """数据目录（uploads/transfers.db）：
-    - 开发模式：脚本目录
-    - exe 模式：exe 所在目录（用户能直接找到自己的文件）
+    """数据目录（transfers.db / uploads / 日志）：
+    - 环境变量 LFT_DATA_DIR 优先（GUI 首次运行让用户选择后，注入整条进程链）
+    - exe 模式：exe 所在目录（兼容旧版/指针缺省）
+    - 开发模式：项目根（backend/src/lan_transfer 向上四级），与旧版行为一致
     """
+    env = os.environ.get("LFT_DATA_DIR")
+    if env:
+        return Path(env)
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
-    return Path(__file__).resolve().parent
+    return Path(__file__).resolve().parent.parent.parent.parent
 
-BASE_DIR = _resolve_base_dir()
+INDEX_HTML = _resolve_index_html()
 DATA_DIR = _resolve_data_dir()
 UPLOAD_DIR = DATA_DIR / "uploads"
 DB_PATH = DATA_DIR / "transfers.db"
@@ -443,7 +454,7 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> HTMLResponse:
-    html_path = BASE_DIR / "index.html"
+    html_path = INDEX_HTML
     return HTMLResponse(content=html_path.read_text(encoding="utf-8"))
 
 
