@@ -288,19 +288,27 @@ def save_transfer(transfer_id: int, dest_path: str):
         return {"ok": False, "error": f"保存失败：{e}"}
 
 
-def _db_list_file_transfers() -> list[dict]:
-    """读取全部文件类传输记录（监督进程只读 SQLite，WAL 模式下与服务进程并发安全）"""
+def _db_list_file_transfers(ids: list[int] | None = None) -> list[dict]:
+    """读取文件类传输记录（监督进程只读 SQLite，WAL 模式下与服务进程并发安全）；
+    ids 不为空时仅返回所选记录"""
     db_path = os.path.join(_base_dir(), "transfers.db")
     try:
         conn = sqlite3.connect(db_path, timeout=15)
         try:
-            cur = conn.execute(
-                "SELECT id, filename, filepath FROM transfers WHERE type = 'file' ORDER BY id ASC"
-            )
+            if ids:
+                marks = ",".join("?" for _ in ids)
+                cur = conn.execute(
+                    f"SELECT id, filename, filepath FROM transfers WHERE type = 'file' AND id IN ({marks}) ORDER BY id ASC",
+                    [int(i) for i in ids],
+                )
+            else:
+                cur = conn.execute(
+                    "SELECT id, filename, filepath FROM transfers WHERE type = 'file' ORDER BY id ASC"
+                )
             return [{"id": r[0], "filename": r[1], "filepath": r[2]} for r in cur.fetchall()]
         finally:
             conn.close()
-    except sqlite3.Error as e:
+    except (sqlite3.Error, ValueError) as e:
         print(f"[监督] 读取传输记录失败: {e}", flush=True)
         return []
 
@@ -319,13 +327,14 @@ def _unique_dest(directory: str, filename: str) -> str:
     return candidate
 
 
-def save_all_files(dest_dir: str):
-    """把全部文件类传输记录批量复制到指定目录（分块复制，支持大文件）"""
+def save_all_files(dest_dir: str, ids: list[int] | None = None):
+    """把文件类传输记录批量复制到指定目录（分块复制，支持大文件）；
+    ids 不为空时仅复制所选记录"""
     try:
         dest_dir = os.path.abspath(os.path.expanduser(dest_dir))
         if not os.path.isdir(dest_dir):
             return {"ok": False, "error": "目标目录不存在或不可用"}
-        rows = _db_list_file_transfers()
+        rows = _db_list_file_transfers(ids)
         copied = missing = 0
         errors: list[str] = []
         total_bytes = 0
@@ -571,7 +580,15 @@ class DesktopControlHandler(BaseHTTPRequestHandler):
             if not dest or not os.path.isdir(dest):
                 self._json({"ok": False, "error": "目标目录无效"}, 400)
                 return
-            self._json(save_all_files(dest))
+            raw_ids = payload.get("ids")
+            sel_ids: list[int] | None = None
+            if isinstance(raw_ids, list):
+                try:
+                    sel_ids = [int(x) for x in raw_ids if isinstance(x, (int, str)) and str(x).strip()]
+                except (TypeError, ValueError):
+                    self._json({"ok": False, "error": "ids 参数无效"}, 400)
+                    return
+            self._json(save_all_files(dest, sel_ids))
         else:
             self._json({"ok": False}, 404)
 

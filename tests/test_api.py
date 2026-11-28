@@ -219,3 +219,30 @@ def test_zip_download_roundtrip(client):
 def test_zip_download_empty(client):
     client.post("/api/text", data={"text": "只有文本"})
     assert client.get("/api/download_all.zip").status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# 批次 batch_id：入库回环 + 非法值丢弃；ZIP 按勾选 ids 过滤
+# ---------------------------------------------------------------------------
+def test_batch_id_roundtrip_and_sanitized(client):
+    r1 = client.post("/api/upload", files={"files": ("a.txt", b"A")},
+                     data={"batch_id": "b1q7k2x"}).json()["results"][0]
+    r2 = client.post("/api/upload", files={"files": ("b.txt", b"B")},
+                     data={"batch_id": "bad id!!空间"}).json()["results"][0]
+    data = client.get("/api/transfers").json()
+    by_name = {t["filename"]: t for t in data["transfers"]}
+    assert by_name["a.txt"]["batch_id"] == "b1q7k2x", "合法批次 ID 应入库并随列表返回"
+    assert not by_name["b.txt"]["batch_id"], "含空格/特殊字符的批次 ID 应丢弃"
+
+
+def test_zip_download_with_ids_filter(client):
+    id1 = client.post("/api/upload", files={"files": ("选1.txt", b"one")}).json()["results"][0]["id"]
+    client.post("/api/upload", files={"files": ("选2.txt", b"two")})
+    import io
+    import zipfile as zfmod
+    r = client.get(f"/api/download_all.zip?ids={id1}")
+    assert r.status_code == 200
+    z = zfmod.ZipFile(io.BytesIO(r.content))
+    assert z.namelist() == ["选1.txt"], "只打包勾选的记录"
+    assert client.get("/api/download_all.zip?ids=abc").status_code == 400
+    assert client.get("/api/download_all.zip?ids=").status_code == 200, "空 ids 等价于全部"

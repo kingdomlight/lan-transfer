@@ -70,3 +70,17 @@ def test_save_all_into_new_subdir_creates_nothing_weird(prepared_db):
     res = main_mod.save_all_files(str(dest))
     assert sorted(p.name for p in dest.iterdir()) == ["a.bin", "b.bin"]
     assert res["missing"] == 1 and res["error_count"] == 1
+
+
+def test_save_all_with_ids_filter(prepared_db):
+    """勾选下载：只复制所选记录"""
+    dest = prepared_db / "out3"
+    dest.mkdir()
+    conn = sqlite3.connect(prepared_db / "transfers.db")
+    row_ids = [r[0] for r in conn.execute("SELECT id FROM transfers WHERE type='file' ORDER BY id").fetchall()]
+    conn.close()
+    res = main_mod.save_all_files(str(dest), [row_ids[0]])  # 只选第一条（a.bin）
+    assert res["ok"] and res["copied"] == 1 and res["total"] == 1 and res["missing"] == 0
+    assert sorted(p.name for p in dest.iterdir()) == ["a.bin"]
+    res_all_invalid = main_mod.save_all_files(str(dest), [99999])
+    assert res_all_invalid["copied"] == 0 and res_all_invalid["total"] == 0

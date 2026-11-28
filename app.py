@@ -138,11 +138,18 @@ def init_db() -> None:
                         filesize INTEGER NOT NULL DEFAULT 0,
                         mimetype TEXT,
                         sender_ip TEXT,
-                        created_at TEXT NOT NULL
+                        created_at TEXT NOT NULL,
+                        batch_id TEXT
                     )
                     """
                 )
                 conn.commit()
+                # v1.3.0 起支持按上传批次折叠：旧库自动补列（新库建表已含该列）
+                try:
+                    conn.execute("ALTER TABLE transfers ADD COLUMN batch_id TEXT")
+                    conn.commit()
+                except sqlite3.OperationalError:
+                    pass  # 列已存在
             finally:
                 conn.close()
         except sqlite3.DatabaseError as e:
@@ -171,7 +178,8 @@ def init_db() -> None:
                         filesize INTEGER NOT NULL DEFAULT 0,
                         mimetype TEXT,
                         sender_ip TEXT,
-                        created_at TEXT NOT NULL
+                        created_at TEXT NOT NULL,
+                        batch_id TEXT
                     )
                     """
                 )
@@ -187,6 +195,7 @@ def insert_transfer(
     filesize: int,
     mimetype: str | None,
     sender_ip: str | None,
+    batch_id: str | None = None,
 ) -> int:
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     with db_lock:
@@ -194,10 +203,10 @@ def insert_transfer(
         try:
             cur = conn.execute(
                 """
-                INSERT INTO transfers (type, filename, filepath, filesize, mimetype, sender_ip, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO transfers (type, filename, filepath, filesize, mimetype, sender_ip, created_at, batch_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (ttype, filename, filepath, filesize, mimetype, sender_ip, now),
+                (ttype, filename, filepath, filesize, mimetype, sender_ip, now, batch_id),
             )
             conn.commit()
             return cur.lastrowid
@@ -376,7 +385,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="局域网文件互传", version="1.2.0", lifespan=lifespan)
+app = FastAPI(title="局域网文件互传", version="1.3.0", lifespan=lifespan)
 
 # ---------------------------------------------------------------------------
 # CSRF 防护：同源策略并不阻止"发送"跨站请求，恶意网页可对局域网 IP 触发
@@ -488,9 +497,19 @@ MAX_TOTAL_BODY = 4 * 1024 * 1024 * 1024   # 单次请求总上限 4GB
 
 
 @app.post("/api/upload")
-def upload_files(request: Request, files: list[UploadFile] = File(...)) -> JSONResponse:
+def upload_files(
+    request: Request,
+    files: list[UploadFile] = File(...),
+    batch_id: str | None = Form(default=None),
+) -> JSONResponse:
     sender_ip = request.client.host if request.client else None
     results = []
+
+    # 批次 ID：前端每次点"上传"生成一个，用于列表按批次折叠；非法字符直接丢弃
+    if batch_id:
+        batch_id = batch_id.strip()[:64]
+        if not re.fullmatch(r"[0-9A-Za-z_-]{1,64}", batch_id):
+            batch_id = None
 
     # 请求体总大小粗检（Content-Length 可信时提前拒绝，避免无谓解包大请求）
     cl = request.headers.get("content-length", "")
@@ -517,7 +536,7 @@ def upload_files(request: Request, files: list[UploadFile] = File(...)) -> JSONR
                         raise HTTPException(status_code=413, detail=f"「{original_name}」超过单文件 2GB 限制")
                     out.write(chunk)
             mimetype = upload.content_type or "application/octet-stream"
-            tid = insert_transfer("file", original_name, str(file_path), size, mimetype, sender_ip)
+            tid = insert_transfer("file", original_name, str(file_path), size, mimetype, sender_ip, batch_id)
             results.append({
                 "ok": True, "id": tid, "type": "file", "filename": original_name,
                 "filesize": size, "mimetype": mimetype, "sender_ip": sender_ip,
@@ -597,6 +616,7 @@ def _dto(row: dict) -> dict:
         "mimetype": row["mimetype"],
         "sender_ip": row["sender_ip"],
         "created_at": row["created_at"],
+        "batch_id": row.get("batch_id"),
     }
     if row["type"] == "text":
         content = row["filepath"] or ""
@@ -737,8 +757,20 @@ def _zip_stream(pairs: list[tuple[str, str]]):
 
 
 @app.get("/api/download_all.zip")
-def download_all_zip() -> Response:
-    rows = [r for r in list_transfers() if r["type"] == "file"]
+def download_all_zip(ids: str | None = None) -> Response:
+    # ids 可选（逗号分隔）：勾选下载时只打包所选记录；缺省打包全部文件记录
+    id_set: set[int] | None = None
+    if ids:
+        try:
+            id_set = {int(x) for x in ids.split(",") if x.strip()}
+        except ValueError:
+            raise HTTPException(status_code=400, detail="ids 参数无效")
+        if not id_set:
+            id_set = None
+    rows = [
+        r for r in list_transfers()
+        if r["type"] == "file" and (id_set is None or r["id"] in id_set)
+    ]
     pairs: list[tuple[str, str]] = []
     used: set[str] = set()
     for r in rows:
