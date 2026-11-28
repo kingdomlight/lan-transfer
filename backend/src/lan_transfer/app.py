@@ -396,7 +396,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="局域网文件互传", version="1.3.0", lifespan=lifespan)
+app = FastAPI(title="局域网文件互传", version="1.5.0", lifespan=lifespan)
 
 # ---------------------------------------------------------------------------
 # CSRF 防护：同源策略并不阻止"发送"跨站请求，恶意网页可对局域网 IP 触发
