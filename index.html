@@ -293,6 +293,11 @@
       </div>
     </div>
 
+    <!-- 批量下载：桌面模式=全部复制到所选文件夹；网页模式=打包 ZIP 一次下载 -->
+    <div id="batchBar" class="hidden mb-3">
+      <button type="button" id="batchBtn" class="btn-primary w-full sm:w-auto px-4 py-2.5 text-sm">下载全部</button>
+    </div>
+
     <div id="listEmpty" class="text-center py-12 empty-state">
       <svg class="w-12 h-12 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m-6 0l3 3m-3-3l3-3"></path></svg>
       <p class="text-sm text-slate-400">暂无传输记录，开始发送第一个文件或文本</p>
@@ -457,6 +462,7 @@
   /* ---------- 列表渲染 ---------- */
   let lastMaxId = 0;
   let lastCount = 0;
+  let fileCountInList = 0;   // 列表中文件类记录数（驱动批量下载按钮）
   let listInitialized = false;
   let pollBusy = false;
 
@@ -565,6 +571,8 @@
     updateCount(items.length);
     lastCount = items.length;
     lastMaxId = items.length ? Math.max(...items.map(i => i.id)) : 0;
+    fileCountInList = items.filter(i => i.type === 'file').length;
+    updateBatchBar();
 
     if (items.length === 0) {
       container.classList.add('hidden');
@@ -588,7 +596,9 @@
     container.insertBefore(buildCard(item, true), container.firstChild);
     lastMaxId = Math.max(lastMaxId, item.id);
     lastCount += 1;
+    if (item.type === 'file') fileCountInList += 1;
     updateCount(lastCount);
+    updateBatchBar();
   }
 
   /* ---------- 轮询：跨设备实时刷新（增量 + 在途锁，防重叠/防重复插入） ---------- */
@@ -1065,6 +1075,76 @@
   function isDesktopMode() {
     return new URLSearchParams(location.search).has('desktop');
   }
+
+  /* ---------- 批量下载 ----------
+   * 桌面模式：弹原生文件夹选择框，服务端把全部文件直接复制到该目录（同名 _1/_2 不覆盖）
+   * 网页模式：/api/download_all.zip 流式打包成单个 ZIP 下载
+   */
+  function updateBatchBar() {
+    const bar = document.getElementById('batchBar');
+    const btn = document.getElementById('batchBtn');
+    bar.classList.toggle('hidden', fileCountInList === 0);
+    const label = isDesktopMode() ? '保存全部到文件夹' : '下载全部（ZIP）';
+    btn.textContent = `${label}（${fileCountInList} 个文件）`;
+  }
+
+  async function batchSave() {
+    const btn = document.getElementById('batchBtn');
+    if (fileCountInList === 0) { showToast('没有可下载的文件'); return; }
+    btn.disabled = true;
+    try {
+      if (isDesktopMode()) {
+        // 1) 弹文件夹选择对话框（用户可能停留很久，超时给 3 分钟）
+        let dest;
+        btn.textContent = '正在选择文件夹…';
+        try {
+          const r = await fetchWithTimeout(`${DESKTOP_CTRL}/desktop/select-folder`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}',
+          }, 180000);
+          const d = await r.json();
+          dest = d.path;
+        } catch (e) {
+          showToast('文件夹选择不可用：' + (e.message || e));
+          return;
+        }
+        if (!dest) return; // 用户取消
+        // 2) 批量复制到所选目录（大文件给 10 分钟）
+        btn.textContent = '正在保存…';
+        showToast('正在保存全部文件…');
+        const r2 = await fetchWithTimeout(`${DESKTOP_CTRL}/desktop/save-all`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path: dest }),
+        }, 600000);
+        const res = await r2.json();
+        if (res && res.ok && res.copied > 0) {
+          const dirName = String(res.path || dest).split(/[\\/]/).filter(Boolean).pop() || '所选文件夹';
+          let msg = `已保存 ${res.copied}/${res.total} 个文件到「${dirName}」`;
+          if (res.missing > 0) msg += `，${res.missing} 个源文件丢失`;
+          showToast(msg);
+        } else {
+          showToast((res && (res.errors && res.errors[0] || res.error)) || '没有可保存的文件');
+        }
+      } else {
+        btn.textContent = '正在打包…';
+        const a = document.createElement('a');
+        a.href = '/api/download_all.zip';
+        a.download = '';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('开始下载 ZIP 包');
+      }
+    } catch (e) {
+      showToast('操作失败：' + (e.message || e));
+    } finally {
+      btn.disabled = false;
+      updateBatchBar();
+    }
+  }
+  document.getElementById('batchBtn').addEventListener('click', batchSave);
 
   async function downloadItem(id) {
     if (isDesktopMode()) {

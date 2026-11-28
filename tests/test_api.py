@@ -192,3 +192,30 @@ def test_list_txt_for_cli(client):
     body = r.text
     assert "curl -OJ" in body and "/api/upload" in body, "应包含命令模板"
     assert f"{tid}\tfile\t3\t命令行.txt" in body, "应包含 ID/类型/大小/文件名"
+
+
+# ---------------------------------------------------------------------------
+# 批量下载：ZIP 流式打包（包内同名自动 _1/_2；纯文本/空列表不打包）
+# ---------------------------------------------------------------------------
+def test_zip_download_roundtrip(client):
+    import io
+    import zipfile as zfmod
+
+    client.post("/api/upload", files={"files": ("报告 甲.txt", "内容A".encode("utf-8"))})
+    client.post("/api/upload", files={"files": ("报告 甲.txt", "内容B".encode("utf-8"))})
+    client.post("/api/upload", files={"files": ("图片.png", b"\x89PNG-x")})
+    client.post("/api/text", data={"text": "文本不进 zip"})
+    r = client.get("/api/download_all.zip")
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "application/zip"
+    z = zfmod.ZipFile(io.BytesIO(r.content))
+    names = sorted(z.namelist())
+    assert names == ["图片.png", "报告 甲.txt", "报告 甲_1.txt"], "包内同名应自动改名且不含文本记录"
+    contents = {n: z.read(n) for n in names}
+    assert contents["图片.png"] == b"\x89PNG-x"
+    assert set(contents.values()) == {"内容A".encode(), "内容B".encode(), b"\x89PNG-x"}, "同名两条内容都应完整在包内"
+
+
+def test_zip_download_empty(client):
+    client.post("/api/text", data={"text": "只有文本"})
+    assert client.get("/api/download_all.zip").status_code == 404

@@ -244,6 +244,24 @@ def select_save_path(filename: str):
         return None
 
 
+def select_folder_path(title: str = "选择保存位置"):
+    """tkinter 原生"选择文件夹"对话框，取消返回 None"""
+    try:
+        import tkinter as tk
+        from tkinter import filedialog
+
+        root = tk.Tk()
+        root.withdraw()                      # 隐藏主窗口
+        root.attributes("-topmost", True)    # 对话框置顶
+        root.update()
+        path = filedialog.askdirectory(title=title, parent=root)
+        root.destroy()
+        return path or None
+    except Exception as e:
+        print(f"文件夹对话框异常: {e}", flush=True)
+        return None
+
+
 def save_transfer(transfer_id: int, dest_path: str):
     """把传输记录保存到用户选择的路径（分块复制，支持大文件）"""
     try:
@@ -267,6 +285,84 @@ def save_transfer(transfer_id: int, dest_path: str):
     except PermissionError:
         return {"ok": False, "error": "没有写入权限，请换一个保存位置"}
     except OSError as e:
+        return {"ok": False, "error": f"保存失败：{e}"}
+
+
+def _db_list_file_transfers() -> list[dict]:
+    """读取全部文件类传输记录（监督进程只读 SQLite，WAL 模式下与服务进程并发安全）"""
+    db_path = os.path.join(_base_dir(), "transfers.db")
+    try:
+        conn = sqlite3.connect(db_path, timeout=15)
+        try:
+            cur = conn.execute(
+                "SELECT id, filename, filepath FROM transfers WHERE type = 'file' ORDER BY id ASC"
+            )
+            return [{"id": r[0], "filename": r[1], "filepath": r[2]} for r in cur.fetchall()]
+        finally:
+            conn.close()
+    except sqlite3.Error as e:
+        print(f"[监督] 读取传输记录失败: {e}", flush=True)
+        return []
+
+
+def _unique_dest(directory: str, filename: str) -> str:
+    """目标目录内唯一化文件名：同名或批内重名自动 _1/_2，绝不覆盖已有文件"""
+    safe = os.path.basename(filename.replace("\\", "/")) or "file"
+    stem, ext = os.path.splitext(safe)
+    if not stem:
+        stem, ext = "file", ext
+    candidate = os.path.join(directory, safe)
+    n = 1
+    while os.path.exists(candidate):
+        candidate = os.path.join(directory, f"{stem}_{n}{ext}")
+        n += 1
+    return candidate
+
+
+def save_all_files(dest_dir: str):
+    """把全部文件类传输记录批量复制到指定目录（分块复制，支持大文件）"""
+    try:
+        dest_dir = os.path.abspath(os.path.expanduser(dest_dir))
+        if not os.path.isdir(dest_dir):
+            return {"ok": False, "error": "目标目录不存在或不可用"}
+        rows = _db_list_file_transfers()
+        copied = missing = 0
+        errors: list[str] = []
+        total_bytes = 0
+        for row in rows:
+            src = row["filepath"] or ""
+            if not src or not os.path.exists(src):
+                missing += 1
+                errors.append(f"{row['filename']}: 本地文件不存在")
+                continue
+            try:
+                dest = _unique_dest(dest_dir, row["filename"] or f"transfer_{row['id']}")
+                with open(src, "rb") as fin, open(dest, "wb") as fout:
+                    while True:
+                        chunk = fin.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        fout.write(chunk)
+                copied += 1
+                try:
+                    total_bytes += os.path.getsize(dest)
+                except OSError:
+                    pass
+            except PermissionError:
+                errors.append(f"{row['filename']}: 没有写入权限")
+            except OSError as e:
+                errors.append(f"{row['filename']}: {e}")
+        return {
+            "ok": copied > 0 or len(rows) == 0,
+            "path": dest_dir,
+            "total": len(rows),
+            "copied": copied,
+            "missing": missing,
+            "bytes": total_bytes,
+            "error_count": len(errors),
+            "errors": errors[:5],
+        }
+    except Exception as e:
         return {"ok": False, "error": f"保存失败：{e}"}
 
 
@@ -358,9 +454,11 @@ def _origin_allowed(handler: "DesktopControlHandler", origin: str) -> bool:
 
 class DesktopControlHandler(BaseHTTPRequestHandler):
     """桌面控制端点（仅绑定 127.0.0.1，局域网设备无法访问）：
-    POST /desktop/select-save   -> 弹 tkinter 另存为对话框，返回 {path}
-    POST /desktop/save-transfer -> 把传输记录复制到指定路径，返回 {ok, path/error}
-    GET  /desktop/ping          -> 健康检查
+    POST /desktop/select-save     -> 弹 tkinter 另存为对话框，返回 {path}
+    POST /desktop/save-transfer   -> 把传输记录复制到指定路径，返回 {ok, path/error}
+    POST /desktop/select-folder   -> 弹 tkinter 选择文件夹对话框，返回 {path}
+    POST /desktop/save-all        -> 把全部文件记录批量复制到指定目录，返回 {ok, copied,...}
+    GET  /desktop/ping            -> 健康检查
 
     安全：POST 强制校验 Origin（本机地址+主端口）与 Content-Type: application/json，
     恶意网页的跨站请求一律 403，无法覆盖本机文件。
@@ -458,6 +556,22 @@ class DesktopControlHandler(BaseHTTPRequestHandler):
                 self._json({"ok": False, "error": "记录 ID 无效"}, 400)
                 return
             self._json(save_transfer(tid, dest))
+        elif self.path == "/desktop/select-folder":
+            # 非阻塞抢锁：与另存为对话框共用互斥，避免叠出多个 Tk 对话框
+            if not CONTROL_DIALOG_LOCK.acquire(blocking=False):
+                self._json({"ok": False, "error": "已有对话框打开，请先处理"}, 429)
+                return
+            try:
+                path = select_folder_path("选择保存全部文件的位置")
+            finally:
+                CONTROL_DIALOG_LOCK.release()
+            self._json({"path": path})
+        elif self.path == "/desktop/save-all":
+            dest = os.path.abspath(os.path.expanduser(str(payload.get("path") or "")))
+            if not dest or not os.path.isdir(dest):
+                self._json({"ok": False, "error": "目标目录无效"}, 400)
+                return
+            self._json(save_all_files(dest))
         else:
             self._json({"ok": False}, 404)
 

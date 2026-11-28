@@ -6,12 +6,13 @@ import sqlite3
 import threading
 import time
 import urllib.parse
+import zipfile
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, UploadFile, Request, HTTPException
-from fastapi.responses import HTMLResponse, FileResponse, JSONResponse, Response
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 # ---------------------------------------------------------------------------
@@ -375,7 +376,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="局域网文件互传", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="局域网文件互传", version="1.2.0", lifespan=lifespan)
 
 # ---------------------------------------------------------------------------
 # CSRF 防护：同源策略并不阻止"发送"跨站请求，恶意网页可对局域网 IP 触发
@@ -677,6 +678,88 @@ def download_file(transfer_id: int) -> Response:
         path=str(file_path),
         filename=record["filename"],
         media_type=record["mimetype"] or "application/octet-stream",
+    )
+
+
+# ---------------------------------------------------------------------------
+# 批量下载：GET /api/download_all.zip
+# 全部文件记录流式打包成单个 ZIP（ZIP_STORED 不二次压缩，视频等已压缩内容更快），
+# 边打包边输出、不落临时盘，支持 4GB+ 的 Zip64。
+# ---------------------------------------------------------------------------
+def _zip_stream(pairs: list[tuple[str, str]]):
+    """把 (磁盘路径, 包内文件名) 序列流式打包为 ZIP 字节流"""
+    written = 0
+    buf = bytearray()
+
+    class _Sink:
+        """zipfile 的写入口：把字节攒进缓冲，由生成器按块向外 yield"""
+
+        def write(self, data):
+            nonlocal written
+            buf.extend(data)
+            written += len(data)
+            return len(data)
+
+        def tell(self):
+            return written
+
+        def flush(self):
+            pass
+
+        def close(self):
+            pass
+
+    zf = zipfile.ZipFile(_Sink(), "w", compression=zipfile.ZIP_STORED, allowZip64=True)
+    try:
+        for path, arcname in pairs:
+            with open(path, "rb") as fin, zf.open(zipfile.ZipInfo(arcname), "w", force_zip64=True) as target:
+                while True:
+                    chunk = fin.read(CHUNK_SIZE)
+                    if not chunk:
+                        break
+                    target.write(chunk)
+                    if len(buf) >= 256 * 1024:
+                        out = bytes(buf)
+                        buf.clear()
+                        yield out
+            if buf:
+                out = bytes(buf)
+                buf.clear()
+                yield out
+        zf.close()
+        if buf:
+            yield bytes(buf)
+    finally:
+        try:
+            zf.close()
+        except Exception:
+            pass
+
+
+@app.get("/api/download_all.zip")
+def download_all_zip() -> Response:
+    rows = [r for r in list_transfers() if r["type"] == "file"]
+    pairs: list[tuple[str, str]] = []
+    used: set[str] = set()
+    for r in rows:
+        p = Path(r["filepath"])
+        if not p.exists():
+            continue
+        name = _ILLEGAL_CHARS.sub("_", r["filename"] or "").strip() or f"file_{r['id']}"
+        stem, ext = os.path.splitext(name)
+        candidate, n = name, 1
+        while candidate.lower() in used:  # 包内同名自动 _1/_2
+            candidate = f"{stem}_{n}{ext}"
+            n += 1
+        used.add(candidate.lower())
+        pairs.append((str(p), candidate))
+    if not pairs:
+        raise HTTPException(status_code=404, detail="没有可下载的文件")
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    return StreamingResponse(
+        _zip_stream(pairs),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="transfers_{stamp}.zip"'},
     )
 
 
